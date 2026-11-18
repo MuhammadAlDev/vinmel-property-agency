@@ -235,5 +235,38 @@ if (!src.includes('v.tpCityGroups')) {
     first + '{((v.tpCityGroups) || []).map((g, gi) => (<optgroup key={gi} label={g.label}>{(g.opts || []).map((c) => (<option key={c} value={c}>{c}</option>))}</optgroup>))}' + close);
 }
 
+// ===== Hero sinematik (Revisi 11) & Cara Kerja interaktif (Revisi 12) dari handoff Amel 2026-11-18 =====
+// Kedua section diganti komponen React biasa (components/hero, components/process). Isi hero lama
+// (badge, judul, pencarian, chip) tetap dari desain dan dibungkus CinematicHero; indikator scroll jadi prop `cue`.
+const IMPORT_AT = "import React from 'react';\n";
+const IMPORTS = "import CinematicHero from './hero/CinematicHero';\nimport ProcessSection from './process/ProcessSection';\n";
+if (!src.includes(IMPORTS)) {
+  if (src.split(IMPORT_AT).length !== 2) throw new Error('[integrate] baris import React tidak ditemukan tepat 1x.');
+  src = src.replace(IMPORT_AT, () => IMPORT_AT + IMPORTS);
+}
+const between = (from, to, start = 0) => {
+  const a = src.indexOf(from, start);
+  if (a < 0) return null;
+  const b = src.indexOf(to, a);
+  return b < 0 ? null : { a, b: b + to.length };
+};
+if (!src.includes('<CinematicHero')) {
+  const sec = between('<section id={"beranda"}', '</section>');
+  if (!sec || src.indexOf('<section id={"beranda"}', sec.a + 1) >= 0) throw new Error('[integrate] section #beranda tidak ditemukan tepat 1x.');
+  const html = src.slice(sec.a, sec.b);
+  const iA = html.indexOf('<div className={"hero-inner"}');
+  const cA = html.indexOf('<a href={"#listing"} className={"scroll-cue"}');
+  const cB = html.indexOf('</a>', cA);
+  if (iA < 0 || cA < iA || cB < 0) throw new Error('[integrate] isi hero (hero-inner / scroll-cue) tidak ditemukan.');
+  const inner = html.slice(iA, cA).replace(/(\{" "\})+$/, '');
+  const cue = html.slice(cA, cB + 4);
+  src = src.slice(0, sec.a) + `<CinematicHero en={this.state.lang === 'en'} cue={(${cue})}>${inner}</CinematicHero>` + src.slice(sec.b);
+}
+if (!src.includes('<ProcessSection')) {
+  const sec = between('<section id={"cara-kerja"}', '</section>');
+  if (!sec || src.indexOf('<section id={"cara-kerja"}', sec.a + 1) >= 0) throw new Error('[integrate] section #cara-kerja tidak ditemukan tepat 1x.');
+  src = src.slice(0, sec.a) + "<ProcessSection en={this.state.lang === 'en'} tx={v.tx} />" + src.slice(sec.b);
+}
+
 fs.writeFileSync(file, src);
 console.log('integrate ok');
