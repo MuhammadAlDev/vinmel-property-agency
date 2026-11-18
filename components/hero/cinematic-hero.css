@@ -1,0 +1,81 @@
+/* Hero sinematik beranda: port dari handoff Amel Revisi 11 (it/amel/desain/vinmel-property/hero-sinematik/src/cine.css).
+   Diimpor oleh components/hero/CinematicHero.tsx. Kelas .cine-on dipasang JS (gsap.matchMedia) hanya di >= 768 px tanpa reduced motion. */
+.cine{position:relative;background:#0B1511;color:#FFFFFF;--hdr-h:96px}
+.cine-stage{position:relative}
+.cine-scene{position:relative;overflow:hidden}
+.cine-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cine-front{object-position:52% 62.5%;transform-origin:52% 62.5%}
+.cine-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,10,.66) 0%,rgba(8,12,10,.34) 45%,rgba(8,12,10,.74) 100%)}
+.cine-vig{display:none;position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse at center,rgba(8,12,10,0) 52%,rgba(8,12,10,.55) 100%)}
+.cine-s1{min-height:820px;display:flex;align-items:center;justify-content:center;text-align:center}
+.cine-c1{position:relative;z-index:2;width:100%;display:flex;justify-content:center}
+.cine .hero-inner{padding-top:calc(var(--hdr-h) + 40px) !important}
+.cine-cap{position:relative;z-index:2;max-width:560px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.cine-h{margin:0;font-size:44px;line-height:1.1;letter-spacing:-0.03em;font-weight:800;color:#FFFFFF}
+.cine-h-lg{font-size:56px}
+.cine-p{margin:0;font-size:18px;line-height:1.6;color:#E4ECE6}
+.cine-note{margin:0;font-size:13px;color:#C9D6CE}
+.cine-wrap{position:relative;z-index:2;width:100%;max-width:1200px;margin:0 auto}
+/* Ruang keluarga (hero-section 2 fix, 1600×896): kamera "masuk lewat jendela lantai 2" */
+.cine-s2{min-height:560px;display:flex;align-items:flex-end;padding:96px 24px 72px;background:#11140F}
+.cine-room{object-position:55% 55%;transform-origin:55% 55%}
+.cine-glow{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 52% 62.5%,rgba(255,206,140,.55) 0%,rgba(255,206,140,0) 32%)}
+.cine-shade2{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,12,10,.78) 0%,rgba(8,12,10,.36) 50%,rgba(8,12,10,.08) 100%)}
+/* Interior + fasilitas (fallback: dua blok bertumpuk) */
+.cine-s3{background:#0B1511}
+.pan-strip{position:relative}
+.pan-panel{position:relative;min-height:520px;overflow:hidden;display:flex;align-items:flex-end;padding:96px 24px 72px;background:#151816}
+.pan-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,12,10,.78) 0%,rgba(8,12,10,.36) 50%,rgba(8,12,10,.06) 100%)}
+.int-blur{display:none}
+.int-frame{object-position:50% 55%}
+.cine-fac{object-position:50% 60%}
+/* Pemandangan kawasan (hero-section 5, 640 px) + CTA */
+.cine-s4{position:relative;overflow:hidden;background:#0E2219;padding:96px 24px 128px;display:flex;justify-content:center;text-align:center}
+.area-blur{filter:blur(22px) brightness(.6) saturate(1.1);transform:scale(1.12)}
+.area-frame{display:none}
+.cine-shade4{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,11,.6) 0%,rgba(8,14,11,.42) 50%,rgba(8,14,11,.7) 100%)}
+.cine-cta{position:relative;z-index:2;max-width:720px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.cine-btn{margin-top:10px;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;background-color:#FFFFFF;color:#1F4D3A !important;font-weight:800;font-size:17px;text-decoration:none !important;box-shadow:0 20px 40px -18px rgba(0,0,0,.7);transition:transform .2s ease,background-color .2s ease}
+.cine-btn:hover{background-color:#E3EFE6;transform:translateY(-2px)}
+.cine-btn:focus-visible,.cine-skip:focus-visible{outline:3px solid #F4A462;outline-offset:3px}
+.cine-skip{position:absolute;left:16px;top:calc(var(--hdr-h) + 12px);z-index:8;padding:10px 16px;border-radius:999px;background:#FFFFFF;color:#1F4D3A !important;font-size:14px;font-weight:800;text-decoration:none !important;transform:translateY(-200%);opacity:0}
+.cine-skip:focus{transform:none;opacity:1}
+.cine-cursor{position:absolute;left:0;top:0;z-index:7;pointer-events:none;display:none;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.92);color:#1B2420;font-size:13px;font-weight:800;letter-spacing:.02em;white-space:nowrap;box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}
+@media (max-width:767px){
+.cine-h{font-size:30px}.cine-h-lg{font-size:34px}.cine-p{font-size:16px}
+.cine-s2,.pan-panel{min-height:440px;padding:72px 16px 48px}
+.cine-s4{padding:88px 16px 112px}
+}
+@media (min-width:768px) and (max-width:1023px){.cine-h{font-size:36px}.cine-h-lg{font-size:44px}}
+/* ---- Mode sinematik ---- */
+.cine.cine-on{height:800vh}
+.cine-on .cine-stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#0B1511}
+.cine-on .cine-scene{position:absolute;inset:0;min-height:0}
+.cine-on .cine-s1{z-index:1;align-items:flex-start}
+.cine-on .hero-inner{padding:calc(var(--hdr-h) + 40px) 24px 48px !important;gap:18px !important}
+/* Ruang keluarga di mode sinematik */
+.cine-on .cine-s2{z-index:3;padding:0 48px 14vh;display:flex}
+.cine-on .cine-s3{z-index:2}
+.cine-on .pan-strip{position:absolute;inset:0}
+.cine-on .pan-panel{position:absolute;top:0;bottom:0;width:100%;min-height:0;padding:0 48px 14vh}
+.cine-on .pan-int{left:0}
+.cine-on .pan-fac{left:100%;overflow:visible}
+.cine-on .pan-fac .cine-media,.cine-on .pan-fac .pan-shade{left:-20%;width:120%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 16.7%);mask-image:linear-gradient(90deg,transparent 0%,#000 16.7%)}
+/* Interior 640 px: latar blur + bingkai tengah dengan vignette agar tidak pecah */
+.cine-on .int-blur{display:block;filter:blur(22px) brightness(.62) saturate(1.1);transform:scale(1.12)}
+.cine-on .int-frame{position:absolute;inset:auto;left:50%;top:50%;width:min(80vw,138vh,1120px);height:auto;aspect-ratio:640/359;translate:-50% -52%;-webkit-mask-image:radial-gradient(ellipse 50% 50% at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at center,#000 62%,transparent 100%)}
+.cine-on .cine-vig{display:block}
+.cine-on .cine-s4{z-index:4;background:#0B1511;padding:24px;align-items:center}
+.cine-on .area-frame{display:block;position:absolute;inset:auto;left:50%;top:50%;width:min(84vw,148vh,1180px);height:auto;aspect-ratio:16/9;translate:-50% -50%;-webkit-mask-image:radial-gradient(ellipse 50% 50% at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at center,#000 62%,transparent 100%)}
+.cine-on .cine-front,.cine-on .cine-room,.cine-on .int-frame,.cine-on .cine-fac,.cine-on .area-frame{will-change:transform}
+@media (max-height:720px){.cine-on .cine-h{font-size:34px}.cine-on .hero-title{font-size:44px !important}.cine-on .hero-inner{gap:12px !important;padding-top:calc(var(--hdr-h) + 20px) !important}}
+@media (min-width:768px) and (max-height:900px){.cine-on .hero-title{font-size:52px !important}}
+/* ---- Mobile (Revisi 13): adegan bertumpuk yang terungkap saat scroll (JS menambah .cine-m) ---- */
+@media (max-width:767px){
+.area-blur{display:none}
+.area-frame{display:block}
+.cine-s2,.pan-panel{min-height:min(560px,72svh)}
+.cine-s4{min-height:min(560px,72svh);align-items:center}
+.cine-shade4{background:linear-gradient(180deg,rgba(8,14,11,.55) 0%,rgba(8,14,11,.45) 50%,rgba(8,14,11,.75) 100%)}
+.cine-m .cine-room,.cine-m .int-frame,.cine-m .cine-fac,.cine-m .area-frame,.cine-m .cine-front{will-change:transform}
+}
