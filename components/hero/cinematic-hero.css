@@ -79,3 +79,12 @@
 .cine-shade4{background:linear-gradient(180deg,rgba(8,14,11,.55) 0%,rgba(8,14,11,.45) 50%,rgba(8,14,11,.75) 100%)}
 .cine-m .cine-room,.cine-m .int-frame,.cine-m .cine-fac,.cine-m .area-frame,.cine-m .cine-front{will-change:transform}
 }
+/* ---- Mobile (Revisi 13 Amel): adegan bertumpuk yang terungkap saat scroll (JS menambah .cine-m) ---- */
+@media (max-width:767px){
+.area-blur{display:none}
+.area-frame{display:block}
+.cine-s2,.pan-panel{min-height:min(560px,72svh)}
+.cine-s4{min-height:min(560px,72svh);align-items:center}
+.cine-shade4{background:linear-gradient(180deg,rgba(8,14,11,.55) 0%,rgba(8,14,11,.45) 50%,rgba(8,14,11,.75) 100%)}
+.cine-m .cine-room,.cine-m .int-frame,.cine-m .cine-fac,.cine-m .area-frame,.cine-m .cine-front{will-change:transform}
+}

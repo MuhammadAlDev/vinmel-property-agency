@@ -7,7 +7,8 @@
 //   60–80% move to right ke fasilitas (hero-section 4)
 //   80–100% pemandangan kawasan (hero-section 5) + CTA ke #listing
 // Mode sinematik hanya >= 768 px tanpa prefers-reduced-motion (kelas .cine-on, panggung CSS sticky, tanpa pin-spacer).
-// Selain itu (mobile, reduced motion, sebelum JS jalan) adegan tampil bertumpuk biasa, jadi render server = klien.
+// < 768 px (Revisi 13): adegan bertumpuk yang terungkap saat scroll (kelas .cine-m), tanpa pin.
+// Reduced motion / sebelum JS jalan: adegan bertumpuk statis, jadi render server = klien.
 import { useRef, type ReactNode } from 'react';
 import Image from 'next/image';
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
@@ -139,6 +140,34 @@ function buildTimeline(hero: HTMLElement, cursorOn: boolean) {
   };
 }
 
+// Mobile (Revisi 13 Amel, < 768 px): tanpa pin. Tiap adegan tetap bertumpuk tetapi "terungkap" saat masuk
+// layar dengan scrub ringan: kamera mendekat ke jendela lantai 2 -> ruang keluarga -> interior ->
+// fasilitas masuk dari kanan -> kawasan + CTA.
+function buildMobile(hero: HTMLElement) {
+  const q = (s: string) => hero.querySelector(s);
+  const s1 = q('.cine-s1');
+  const top = { trigger: s1, start: 'top top', end: 'bottom top', scrub: 0.5 };
+  gsap.fromTo(q('.cine-front'), { scale: 1 }, { scale: 1.25, ease: 'none', scrollTrigger: top });
+  gsap.fromTo(q('.cine-glow'), { opacity: 0 }, { opacity: 0.85, ease: 'none', scrollTrigger: { ...top } });
+  gsap.to(q('.cine-c1'), { y: -40, autoAlpha: 0.25, ease: 'none', scrollTrigger: { ...top, start: '35% top' } });
+  const ROUND = 'inset(14% 6% 14% 6% round 24px)';
+  const blocks: [string, string, string, string][] = [
+    ['.cine-s2', '.cine-room', '.cine-c2', ROUND],
+    ['.pan-int', '.int-frame', '.cine-c3', ROUND],
+    ['.pan-fac', '.cine-fac', '.cine-c4', 'inset(0% 0% 0% 100% round 0px)'], // masuk dari kanan
+    ['.cine-s4', '.area-frame', '.cine-cta', ROUND],
+  ];
+  for (const [blkSel, imgSel, capSel, from] of blocks) {
+    const blk = q(blkSel);
+    const img = q(imgSel);
+    const cap = q(capSel);
+    if (!blk || !img || !cap) continue;
+    gsap.timeline({ scrollTrigger: { trigger: blk, start: 'top 88%', end: 'top 28%', scrub: 0.5 } })
+      .fromTo(img, { clipPath: from, scale: 1.18 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', scale: 1, ease: 'power2.out', duration: 1 }, 0)
+      .fromTo(cap, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, ease: 'power2.out', duration: 0.6 }, 0.4);
+  }
+}
+
 type Props = {
   en?: boolean;
   /** isi hero lama dari desain (badge, judul, pencarian, chip) */
@@ -149,6 +178,12 @@ type Props = {
 
 export default function CinematicHero({ en = false, children, cue }: Props) {
   const heroRef = useRef<HTMLElement>(null);
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Setelah gambar next/image selesai dimuat, ukur ulang posisi trigger (digabung, sekali per 150 ms).
+  const onImgLoad = () => {
+    clearTimeout(refreshTimer.current);
+    refreshTimer.current = setTimeout(() => ScrollTrigger.refresh(), 150);
+  };
   const t = (k: keyof typeof TX) => TX[k][en ? 1 : 0];
 
   useGSAP(() => {
@@ -165,10 +200,19 @@ export default function CinematicHero({ en = false, children, cue }: Props) {
 
     const mm = gsap.matchMedia();
     mm.add(
-      { cine: '(min-width: 768px) and (prefers-reduced-motion: no-preference)', hover: '(hover: hover) and (pointer: fine)' },
+      {
+        cine: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+        mobile: '(max-width: 767px) and (prefers-reduced-motion: no-preference)',
+        hover: '(hover: hover) and (pointer: fine)',
+      },
       (ctx) => {
-        const { cine, hover } = ctx.conditions as { cine: boolean; hover: boolean };
-        if (!cine) return;
+        const { cine, mobile, hover } = ctx.conditions as { cine: boolean; mobile: boolean; hover: boolean };
+        if (mobile) {
+          hero.classList.add('cine-m');
+          buildMobile(hero);
+          return () => hero.classList.remove('cine-m');
+        }
+        if (!cine) return; // reduced motion: adegan bertumpuk statis, 0 ScrollTrigger
         hero.classList.add('cine-on');
         ScrollTrigger.refresh(); // tinggi hero berubah ke 800vh: ukur ulang section lain di bawahnya
         const off = buildTimeline(hero, hover);
@@ -184,6 +228,7 @@ export default function CinematicHero({ en = false, children, cue }: Props) {
       ro?.disconnect();
       window.removeEventListener('resize', setHdr);
       hero.style.removeProperty('--hdr-h');
+      clearTimeout(refreshTimer.current);
     };
   }, { scope: heroRef, dependencies: [] });
 
@@ -193,7 +238,7 @@ export default function CinematicHero({ en = false, children, cue }: Props) {
         <a href="#listing" className="cine-skip">{t('skip')}</a>
 
         <div className="cine-scene cine-s1">
-          <Image className="cine-media cine-front" src={IMG.front.src} width={IMG.front.w} height={IMG.front.h} sizes="100vw" alt="" aria-hidden="true" priority />
+          <Image className="cine-media cine-front" src={IMG.front.src} width={IMG.front.w} height={IMG.front.h} sizes="100vw" alt="" aria-hidden="true" priority onLoad={onImgLoad} />
           <div className="cine-shade" aria-hidden="true" />
           <div className="cine-glow" aria-hidden="true" />
           <div className="cine-c1">{children}</div>
@@ -201,7 +246,7 @@ export default function CinematicHero({ en = false, children, cue }: Props) {
         </div>
 
         <div className="cine-scene cine-s2">
-          <Image className="cine-media cine-room" src={IMG.room.src} width={IMG.room.w} height={IMG.room.h} sizes="100vw" alt="" aria-hidden="true" loading="eager" />
+          <Image className="cine-media cine-room" src={IMG.room.src} width={IMG.room.w} height={IMG.room.h} sizes="100vw" alt="" aria-hidden="true" onLoad={onImgLoad} />
           <div className="cine-shade2" aria-hidden="true" />
           <div className="cine-wrap">
             <div className="cine-cap cine-c2">
@@ -214,8 +259,8 @@ export default function CinematicHero({ en = false, children, cue }: Props) {
         <div className="cine-scene cine-s3">
           <div className="pan-strip">
             <div className="pan-panel pan-int">
-              <Image className="cine-media int-blur" src={IMG.int.src} width={IMG.int.w} height={IMG.int.h} sizes="(min-width: 768px) 1120px, 100vw" alt="" aria-hidden="true" loading="eager" />
-              <Image className="cine-media int-frame" src={IMG.int.src} width={IMG.int.w} height={IMG.int.h} sizes="(min-width: 768px) 1120px, 100vw" alt="" aria-hidden="true" loading="eager" />
+              <Image className="cine-media int-blur" src={IMG.int.src} width={IMG.int.w} height={IMG.int.h} sizes="(min-width: 768px) 1120px, 100vw" alt="" aria-hidden="true" onLoad={onImgLoad} />
+              <Image className="cine-media int-frame" src={IMG.int.src} width={IMG.int.w} height={IMG.int.h} sizes="(min-width: 768px) 1120px, 100vw" alt="" aria-hidden="true" onLoad={onImgLoad} />
               <div className="pan-shade" aria-hidden="true" />
               <div className="cine-wrap">
                 <div className="cine-cap cine-c3">
@@ -225,7 +270,7 @@ export default function CinematicHero({ en = false, children, cue }: Props) {
               </div>
             </div>
             <div className="pan-panel pan-fac">
-              <Image className="cine-media cine-fac" src={IMG.fac.src} width={IMG.fac.w} height={IMG.fac.h} sizes="100vw" alt="" aria-hidden="true" loading="eager" />
+              <Image className="cine-media cine-fac" src={IMG.fac.src} width={IMG.fac.w} height={IMG.fac.h} sizes="100vw" alt="" aria-hidden="true" onLoad={onImgLoad} />
               <div className="pan-shade" aria-hidden="true" />
               <div className="cine-wrap">
                 <div className="cine-cap cine-c4">
@@ -239,8 +284,8 @@ export default function CinematicHero({ en = false, children, cue }: Props) {
         </div>
 
         <div className="cine-scene cine-s4">
-          <Image className="cine-media area-blur" src={IMG.area.src} width={IMG.area.w} height={IMG.area.h} sizes="(min-width: 768px) 1180px, 100vw" alt="" aria-hidden="true" loading="eager" />
-          <Image className="cine-media area-frame" src={IMG.area.src} width={IMG.area.w} height={IMG.area.h} sizes="(min-width: 768px) 1180px, 100vw" alt="" aria-hidden="true" loading="eager" />
+          <Image className="cine-media area-blur" src={IMG.area.src} width={IMG.area.w} height={IMG.area.h} sizes="(min-width: 768px) 1180px, 100vw" alt="" aria-hidden="true" onLoad={onImgLoad} />
+          <Image className="cine-media area-frame" src={IMG.area.src} width={IMG.area.w} height={IMG.area.h} sizes="(min-width: 768px) 1180px, 100vw" alt="" aria-hidden="true" onLoad={onImgLoad} />
           <div className="cine-shade4" aria-hidden="true" />
           <div className="cine-cta">
             <h2 className="cine-h cine-h-lg">{t('t5')}</h2>
