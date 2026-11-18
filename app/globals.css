@@ -2,3 +2,29 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+
+/* Token desain Vinmel (handoff Amel: section Cara Kerja Revisi 12). */
+@theme {
+  --color-forest: #1F4D3A;
+  --color-forest-700: #173B2C;
+  --color-forest-800: #123024;
+  --color-accent: #F4AD72;
+  --color-mist-100: #E4ECE6;
+  --color-mist-200: #CFE0D5;
+  --color-mist-300: #A9C3B4;
+  --radius-card: 24px;
+  --radius-panel: 18px;
+  --ease-soft: cubic-bezier(.22,.61,.36,1);
+}
+
+/* Hover hanya di perangkat dengan pointer presisi (bukan sentuh). */
+@custom-variant hover-fine {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { @slot; }
+  }
+}
+@custom-variant group-hover-fine {
+  @media (hover: hover) and (pointer: fine) {
+    :where(.group):hover & { @slot; }
+  }
+}
